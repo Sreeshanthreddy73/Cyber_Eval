@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Secure Event System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 50px;
+            max-width: 450px;
+            width: 100%;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 25px;
+            color: #666;
+        }
+
+        .link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .link a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .message.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 2px solid #4caf50;
+        }
+
+        .message.error {
+            background: #ffebee;
+            color: #c62828;
+            border: 2px solid #f44336;
+        }
+
+        .message.info {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 2px solid #2196f3;
+        }
+
+        #otpSection {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 2px dashed #667eea;
+        }
+
+        #otpSection h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .otp-instructions {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .otp-instructions strong {
+            color: #667eea;
+        }
+
+        .otp-input-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 25px 0;
+        }
+
+        .otp-digit {
+            width: 50px;
+            height: 60px;
+            font-size: 1.8rem;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .otp-digit:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="header">
+            <div class="header-icon">🔑</div>
+            <h1>Secure Login</h1>
+            <p class="subtitle">Two-Factor Authentication Required</p>
+        </div>
+
+        <div id="message"></div>
+
+        <!-- Phase 1: Username & Password -->
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required placeholder="Enter username">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter password">
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">
+                Continue to OTP →
+            </button>
+        </form>
+
+        <!-- Phase 2: OTP Verification -->
+        <div id="otpSection">
+            <h3>📧 Email Verification</h3>
+            <div class="otp-instructions">
+                <strong>🔐 Security Step:</strong> We've sent a 6-digit OTP to your registered email.
+                This code will expire in <strong>5 minutes</strong>.
+            </div>
+
+            <p style="text-align: center; color: #999; font-size: 0.9rem; margin-bottom: 15px;">
+                Enter OTP Code:
+            </p>
+
+            <input type="text" id="otpInput" placeholder="Enter 6-digit OTP"
+                style="text-align: center; font-size: 1.5rem; letter-spacing: 5px; font-weight: 700;">
+
+            <button class="btn" id="verifyOtpBtn" style="margin-top: 20px;">
+                Verify & Login ✓
+            </button>
+
+            <p style="text-align: center; margin-top: 15px; font-size: 0.85rem; color: #999;">
+                Didn't receive it? Check your spam folder
+            </p>
+        </div>
+
+        <div class="link">
+            Don't have an account? <a href="/register">Register here</a>
+        </div>
+
+        <div class="link" style="margin-top: 15px;">
+            <a href="/">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        let otpCode = '';
+
+        // Phase 1: Login with username & password
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            const messageDiv = document.getElementById('message');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Verifying credentials...';
+
+            const formData = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value
+            };
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success && result.requires_otp) {
+                    messageDiv.innerHTML = `
+                        <div class="message success">
+                            ✅ Credentials verified! OTP sent to your email.
+                        </div>
+                    `;
+
+                    // Show OTP section
+                    document.getElementById('loginForm').style.display = 'none';
+                    document.getElementById('otpSection').style.display = 'block';
+
+                    // Store OTP for development (remove in production)
+                    if (result.otp_dev) {
+                        console.log('Development OTP:', result.otp_dev);
+                        messageDiv.innerHTML += `
+                            <div class="message info" style="margin-top: 10px; font-size: 0.9rem;">
+                                🧪 DEV MODE: OTP is <strong>${result.otp_dev}</strong>
+                            </div>
+                        `;
+                    }
+                } else {
+                    messageDiv.innerHTML = `
+                        <div class="message error">
+                            ❌ ${result.message}
+                        </div>
+                    `;
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Continue to OTP →';
+                }
+            } catch (error) {
+                messageDiv.innerHTML = `
+                    <div class="message error">
+                        ❌ Login failed. Please try again.
+                    </div>
+                `;
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Continue to OTP →';
+            }
+        });
+
+        // Phase 2: Verify OTP
+        document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
+            const verifyBtn = document.getElementById('verifyOtpBtn');
+            const messageDiv = document.getElementById('message');
+            const otp = document.getElementById('otpInput').value;
+
+            if (otp.length !== 6) {
+                messageDiv.innerHTML = `
+                    <div class="message error">
+                        ❌ Please enter the complete 6-digit OTP
+                    </div>
+                `;
+                return;
+            }
+
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = 'Verifying...';
+
+            try {
+                const response = await fetch('/verify-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ otp: otp })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    messageDiv.innerHTML = `
+                        <div class="message success">
+                            ✅ ${result.message}<br>
+                            Redirecting to dashboard...
+                        </div>
+                    `;
+
+                    setTimeout(() => {
+                        window.location.href = '/dashboard';
+                    }, 1500);
+                } else {
+                    messageDiv.innerHTML = `
+                        <div class="message error">
+                            ❌ ${result.message}
+                        </div>
+                    `;
+                    verifyBtn.disabled = false;
+                    verifyBtn.textContent = 'Verify & Login ✓';
+                }
+            } catch (error) {
+                messageDiv.innerHTML = `
+                    <div class="message error">
+                        ❌ Verification failed. Please try again.
+                    </div>
+                `;
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = 'Verify & Login ✓';
+            }
+        });
+
+        // Auto-submit OTP on Enter key
+        document.getElementById('otpInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('verifyOtpBtn').click();
+            }
+        });
+    </script>
+</body>
+
+</html>

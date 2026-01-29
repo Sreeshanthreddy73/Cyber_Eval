@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Event Registration System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-login {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-login:hover {
+            background-color: #45a049;
+        }
+
+        .btn-register {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .btn-register:hover {
+            background-color: #0b7dda;
+        }
+
+        .features {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #ddd;
+        }
+
+        .features h2 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .features ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .features li {
+            padding: 8px 0;
+            color: #555;
+        }
+
+        .features li:before {
+            content: "✓ ";
+            color: #4CAF50;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .access-matrix {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .access-matrix th,
+        .access-matrix td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        .access-matrix th {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+
+        .access-matrix .role-cell {
+            background-color: #f9f9f9;
+            font-weight: bold;
+            text-align: left;
+        }
+
+        .access-full {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .access-partial {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .access-view {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .access-none {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔐 Secure Event Registration System</h1>
+        <p class="subtitle">A cryptography-based event management platform</p>
+
+        <div class="button-group">
+            <a href="/login" class="btn btn-login">Login</a>
+            <a href="/register" class="btn btn-register">Register</a>
+        </div>
+
+        <div class="features">
+            <h2>Features:</h2>
+            <ul>
+                <li>Secure user authentication with password hashing</li>
+                <li>Email OTP verification for two-factor authentication</li>
+                <li>Role-based access control (Admin, Organizer, Attendee)</li>
+                <li>Encrypted ticket generation with QR codes</li>
+                <li>Digital signatures for ticket verification</li>
+            </ul>
+        </div>
+
+        <div class="features">
+            <h2>Access Control Matrix:</h2>
+            <table class="access-matrix">
+                <thead>
+                    <tr>
+                        <th>Role / Resource</th>
+                        <th>Events</th>
+                        <th>Tickets</th>
+                        <th>Proposals</th>
+                        <th>Verification</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="role-cell"><strong>Admin</strong></td>
+                        <td class="access-full">✓ Create, View</td>
+                        <td class="access-full">✓ View All</td>
+                        <td class="access-full">✓ Approve/Reject</td>
+                        <td class="access-none">✗ No Access</td>
+                    </tr>
+                    <tr>
+                        <td class="role-cell"><strong>Organizer</strong></td>
+                        <td class="access-view">👁 View Only</td>
+                        <td class="access-view">👁 View Only</td>
+                        <td class="access-partial">⚠ Create, View Own</td>
+                        <td class="access-full">✓ Verify Tickets</td>
+                    </tr>
+                    <tr>
+                        <td class="role-cell"><strong>Attendee</strong></td>
+                        <td class="access-view">👁 View Only</td>
+                        <td class="access-partial">⚠ Register, View Own</td>
+                        <td class="access-none">✗ No Access</td>
+                        <td class="access-none">✗ No Access</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

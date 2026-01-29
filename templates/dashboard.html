@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - {{ username }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-left h1 {
+            color: #333;
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-left: 15px;
+        }
+
+        .role-admin {
+            background: linear-gradient(135deg, #f44336 0%, #e91e63 100%);
+            color: white;
+        }
+
+        .role-organizer {
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+        }
+
+        .role-attendee {
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+            color: white;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .content-section {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title-icon {
+            font-size: 2rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .event-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .event-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .event-info {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .event-info-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ticket-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .ticket-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+
+        .ticket-qr {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .ticket-qr img {
+            max-width: 300px;
+            width: 100%;
+            border-radius: 10px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .message.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 2px solid #4caf50;
+        }
+
+        .message.error {
+            background: #ffebee;
+            color: #c62828;
+            border: 2px solid #f44336;
+        }
+
+        .message.info {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 2px solid #2196f3;
+        }
+
+        .verification-area {
+            border: 2px dashed #667eea;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .verification-result {
+            margin-top: 25px;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+        }
+
+        .verification-success {
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+            color: white;
+        }
+
+        .verification-failure {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                text-align: center;
+            }
+
+            .header-left,
+            .header-right {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <div class="header">
+            <div class="header-left">
+                <h1>Welcome, {{ username }}! 👋</h1>
+                <p>
+                    <span class="role-badge role-{{ role.lower() }}">{{ role }}</span>
+                </p>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-secondary" onclick="location.reload()">🔄 Refresh</button>
+                <a href="/logout" class="btn btn-secondary">🚪 Logout</a>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-value" id="statUsers">-</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-value" id="statEvents">-</div>
+                <div class="stat-label">Active Events</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎫</div>
+                <div class="stat-value" id="statTickets">-</div>
+                <div class="stat-label">Tickets Issued</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✓</div>
+                <div class="stat-value" id="statVerified">-</div>
+                <div class="stat-label">Verified</div>
+            </div>
+        </div>
+
+        <!-- Admin: Create Event -->
+        {% if role == 'Admin' %}
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="section-title-icon">🎯</span>
+                Create New Event
+            </h2>
+
+            <div id="createEventMessage"></div>
+
+            <form id="createEventForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Event Name *</label>
+                        <input type="text" id="eventName" required placeholder="e.g., Tech Conference 2026">
+                    </div>
+                    <div class="form-group">
+                        <label>Event Date *</label>
+                        <input type="date" id="eventDate" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Venue *</label>
+                        <input type="text" id="eventVenue" required placeholder="e.g., Convention Center, Hall A">
+                    </div>
+                    <div class="form-group">
+                        <label>Max Capacity</label>
+                        <input type="number" id="eventCapacity" value="100" min="1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="eventDescription" rows="3" placeholder="Event details and information..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    ➕ Create Event
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        <!-- Organizer: Propose Event -->
+        {% if role == 'Organizer' %}
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="section-title-icon">💡</span>
+                Propose New Event
+            </h2>
+
+            <div id="proposeEventMessage"></div>
+
+            <form id="proposeEventForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Event Name *</label>
+                        <input type="text" id="proposeEventName" required placeholder="e.g., Tech Conference 2026">
+                    </div>
+                    <div class="form-group">
+                        <label>Event Date *</label>
+                        <input type="date" id="proposeEventDate" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Venue *</label>
+                        <input type="text" id="proposeEventVenue" required
+                            placeholder="e.g., Convention Center, Hall A">
+                    </div>
+                    <div class="form-group">
+                        <label>Max Capacity</label>
+                        <input type="number" id="proposeEventCapacity" value="100" min="1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="proposeEventDescription" rows="3"
+                        placeholder="Event details and justification for proposal..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    📤 Submit Proposal to Admin
+                </button>
+            </form>
+        </div>
+
+        <!-- Organizer: My Proposals -->
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="section-title-icon">📋</span>
+                My Event Proposals
+            </h2>
+            <div id="organizerProposalsContainer"></div>
+        </div>
+        {% endif %}
+
+        <!-- Organizer: Verify Tickets -->
+        {% if role == 'Organizer' %}
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="section-title-icon">🔍</span>
+                Verify Ticket
+            </h2>
+
+            <div class="verification-area">
+                <p style="font-size: 1.2rem; color: #666; margin-bottom: 20px;">
+                    Enter or scan the ticket code to verify ticket authenticity
+                </p>
+
+                <div class="form-group">
+                    <input type="text" id="ticketCode" placeholder="Enter ticket code (e.g., TKT-000001)"
+                        style="font-family: monospace; font-size: 1.1rem; text-align: center; text-transform: uppercase;">
+                </div>
+
+                <button class="btn btn-primary" id="verifyTicketBtn">
+                    🔐 Verify Ticket
+                </button>
+            </div>
+
+            <div id="verificationResult"></div>
+        </div>
+        {% endif %}
+
+        <!-- Admin: Review Proposals -->
+        {% if role == 'Admin' %}
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="section-title-icon">📝</span>
+                Review Event Proposals
+            </h2>
+            <div id="adminProposalsContainer"></div>
+        </div>
+        {% endif %}
+
+        <!-- All Users: View Events -->
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="section-title-icon">📅</span>
+                Available Events
+            </h2>
+            <div id="eventsContainer" class="events-grid"></div>
+        </div>
+
+        <!-- Attendee: My Tickets -->
+        {% if role == 'Attendee' %}
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="section-title-icon">🎫</span>
+                My Tickets
+            </h2>
+            <div id="ticketsContainer"></div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        const role = "{{ role }}";
+
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch('/stats');
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('statUsers').textContent = result.stats.users;
+                    document.getElementById('statEvents').textContent = result.stats.events;
+                    document.getElementById('statTickets').textContent = result.stats.tickets_issued;
+                    document.getElementById('statVerified').textContent = result.stats.tickets_verified;
+                }
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+
+        // Load events
+        async function loadEvents() {
+            try {
+                const response = await fetch('/events');
+                const result = await response.json();
+
+                const container = document.getElementById('eventsContainer');
+
+                if (result.success && result.events.length > 0) {
+                    container.innerHTML = result.events.map(event => `
+                        <div class="event-card">
+                            <h3>${event.event_name}</h3>
+                            <div class="event-info">
+                                <div class="event-info-row">
+                                    <span>📅</span>
+                                    <span>${event.event_date}</span>
+                                </div>
+                                <div class="event-info-row">
+                                    <span>📍</span>
+                                    <span>${event.venue}</span>
+                                </div>
+                                <div class="event-info-row">
+                                    <span>👥</span>
+                                    <span>${event.current_registrations} / ${event.max_capacity} registered</span>
+                                </div>
+                            </div>
+                            ${event.description ? `<p style="margin-top: 15px; opacity: 0.95;">${event.description}</p>` : ''}
+                            ${role === 'Attendee' ? `
+                                <button class="btn btn-primary" style="margin-top: 20px; width: 100%;" 
+                                        onclick="registerForEvent(${event.id}, '${event.event_name}')">
+                                    🎫 Register for Event
+                                </button>
+                            ` : ''}
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📅</div>
+                            <h3>No events available</h3>
+                            <p>Check back later for upcoming events</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Failed to load events:', error);
+            }
+        }
+
+        // Admin: Create event
+        {% if role == 'Admin' %}
+        document.getElementById('createEventForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const messageDiv = document.getElementById('createEventMessage');
+            const formData = {
+                event_name: document.getElementById('eventName').value,
+                event_date: document.getElementById('eventDate').value,
+                venue: document.getElementById('eventVenue').value,
+                description: document.getElementById('eventDescription').value,
+                max_capacity: parseInt(document.getElementById('eventCapacity').value)
+            };
+
+            try {
+                const response = await fetch('/create-event', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    messageDiv.innerHTML = `<div class="message success">✅ ${result.message}</div>`;
+                    document.getElementById('createEventForm').reset();
+                    loadEvents();
+                    loadStats();
+                } else {
+                    messageDiv.innerHTML = `<div class="message error">❌ ${result.message}</div>`;
+                }
+            } catch (error) {
+                messageDiv.innerHTML = `<div class="message error">❌ Failed to create event</div>`;
+            }
+        });
+        {% endif %}
+
+        // Attendee: Register for event
+        {% if role == 'Attendee' %}
+        async function registerForEvent(eventId, eventName) {
+            if (!confirm(`Register for "${eventName}"?`)) return;
+
+            try {
+                const response = await fetch('/register-event', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ event_id: eventId })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(`✅ ${result.message}\n\nSeat: ${result.ticket.seat_number}`);
+                    loadTickets();
+                    loadEvents();
+                    loadStats();
+                } else {
+                    alert(`❌ ${result.message}`);
+                }
+            } catch (error) {
+                alert('❌ Registration failed');
+            }
+        }
+
+        // Load my tickets
+        async function loadTickets() {
+            try {
+                const response = await fetch('/my-tickets');
+                const result = await response.json();
+
+                const container = document.getElementById('ticketsContainer');
+
+                if (result.success && result.tickets.length > 0) {
+                    container.innerHTML = result.tickets.map(ticket => `
+                        <div class="ticket-card">
+                            <div class="ticket-header">
+                                <div>
+                                    <h3 style="color: #667eea; margin-bottom: 10px;">${ticket.event_name}</h3>
+                                    <p style="color: #666;"><strong>📅 Date:</strong> ${ticket.event_date}</p>
+                                    <p style="color: #666;"><strong>📍 Venue:</strong> ${ticket.venue}</p>
+                                    <p style="color: #666;"><strong>💺 Seat:</strong> ${ticket.seat_number}</p>
+                                    <p style="color: #666;"><strong>🎫 Issued:</strong> ${ticket.issued_at}</p>
+                                </div>
+                                <div>
+                                    ${ticket.is_verified ?
+                            '<span style="background: #4caf50; color: white; padding: 8px 15px; border-radius: 20px; font-size: 0.9rem;">✓ Verified</span>' :
+                            '<span style="background: #ff9800; color: white; padding: 8px 15px; border-radius: 20px; font-size: 0.9rem;">⏳ Pending</span>'
+                        }
+                                </div>
+                            </div>
+                            
+                            <div class="ticket-qr">
+                                <h4 style="margin-bottom: 5px; color: #667eea;">🎫 Ticket Code</h4>
+                                <p style="font-size: 1.8rem; font-weight: 800; font-family: monospace; color: #333; margin-bottom: 20px;">${ticket.ticket_code || 'N/A'}</p>
+                                
+                                <h4 style="margin-bottom: 15px; color: #667eea;">🔐 QR Code</h4>
+                                <img src="data:image/png;base64,${ticket.qr_code_path}" alt="Ticket QR">
+                                <p style="margin-top: 15px; color: #999; font-size: 0.9rem;">Scan this QR code or provide the ticket code above</p>
+                                
+                                <details style="margin-top: 20px;">
+                                    <summary style="cursor: pointer; color: #667eea; font-weight: 600;">View Cryptographic Data</summary>
+                                    <div style="margin-top: 15px; text-align: left; background: #f8f9fa; padding: 15px; border-radius: 10px;">
+                                        <p style="font-size: 0.85rem; color: #666; word-break: break-all; font-family: monospace;">
+                                            <strong>🔒 Encrypted:</strong> ${ticket.encrypted_data.substring(0, 60)}...<br><br>
+                                            <strong>#️⃣ SHA-256 Hash:</strong> ${ticket.data_hash.substring(0, 40)}...<br><br>
+                                            <strong>✍️ RSA Signature:</strong> ${ticket.digital_signature.substring(0, 60)}...
+                                        </p>
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🎫</div>
+                            <h3>No tickets yet</h3>
+                            <p>Register for an event to get your encrypted ticket</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Failed to load tickets:', error);
+            }
+        }
+
+        loadTickets();
+        {% endif %}
+
+        // Organizer: Verify ticket
+        {% if role == 'Organizer' %}
+        document.getElementById('verifyTicketBtn').addEventListener('click', async () => {
+            const ticketCode = document.getElementById('ticketCode').value.trim().toUpperCase();
+            const resultDiv = document.getElementById('verificationResult');
+
+            if (!ticketCode) {
+                resultDiv.innerHTML = `<div class="message error">❌ Please enter ticket code</div>`;
+                return;
+            }
+
+            try {
+                const response = await fetch('/verify-ticket', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ticket_code: ticketCode })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    const ticket = result.ticket_info;
+                    resultDiv.innerHTML = `
+                        <div class="verification-result verification-success">
+                            <h2 style="margin-bottom: 20px;">✅ TICKET VERIFIED - APPROVED</h2>
+                            <div style="text-align: left;">
+                                <p><strong>🎫 Ticket Code:</strong> ${ticket.ticket_code}</p>
+                                <p><strong>👤 Attendee:</strong> ${ticket.attendee_name}</p>
+                                <p><strong>📅 Event:</strong> ${ticket.event_name}</p>
+                                <p><strong>📍 Venue:</strong> ${ticket.venue}</p>
+                                <p><strong>🗓️ Event Date:</strong> ${ticket.event_date}</p>
+                                <p><strong>💺 Seat:</strong> ${ticket.seat_number}</p>
+                                <p><strong>🎫 Issued:</strong> ${ticket.issued_at}</p>
+                                <p><strong>✓ Verified by:</strong> ${ticket.verified_by}</p>
+                            </div>
+                            <p style="margin-top: 20px; padding-top: 20px; border-top: 2px solid rgba(255,255,255,0.3);">
+                                All cryptographic checks passed:<br>
+                                ${result.security_checks.digital_signature}<br>
+                                ${result.security_checks.data_integrity}<br>
+                                ${result.security_checks.replay_prevention}
+                            </p>
+                        </div>
+                    `;
+                    document.getElementById('ticketCode').value = '';
+                    loadStats();
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="verification-result verification-failure">
+                            <h2 style="margin-bottom: 15px;">⚠️ VERIFICATION FAILED</h2>
+                            <p style="font-size: 1.2rem; margin-bottom: 15px;">${result.message}</p>
+                            ${result.details ? `<p style="font-size: 1rem; opacity: 0.9;">${result.details}</p>` : ''}
+                            ${result.attack_type ? `
+                                <div style="margin-top: 20px; padding: 20px; background: rgba(255,255,255,0.2); border-radius: 10px;">
+                                    <strong>🚨 Attack Type Detected:</strong> ${result.attack_type}
+                                </div>
+                            ` : ''}
+                            ${result.ticket_info ? `
+                                <div style="margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.1); border-radius: 10px; text-align: left;">
+                                    <p><strong>Ticket Info:</strong></p>
+                                    <p>Code: ${result.ticket_info.code}</p>
+                                    <p>Attendee: ${result.ticket_info.attendee}</p>
+                                    <p>Event: ${result.ticket_info.event}</p>
+                                    <p>Seat: ${result.ticket_info.seat}</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="message error">❌ Verification failed: ${error.message}</div>`;
+            }
+        });
+        {% endif %}
+
+        // Organizer: Propose event
+        async function proposeEvent(formData) {
+            try {
+                const response = await fetch('/propose-event', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                return await response.json();
+            } catch (error) {
+                return { success: false, message: error.message };
+            }
+        }
+
+        // Load event proposals (both Admin and Organizer)
+        async function loadProposals() {
+            try {
+                const response = await fetch('/event-proposals');
+                const result = await response.json();
+
+                if (!result.success) return;
+
+                const proposals = result.proposals || [];
+
+                // For Organizer
+                if (role === 'Organizer') {
+                    const container = document.getElementById('organizerProposalsContainer');
+                    if (proposals.length > 0) {
+                        container.innerHTML = proposals.map(p => `
+                            <div class="ticket-card" style="border-left: 4px solid ${p.status === 'pending' ? '#ff9800' :
+                                p.status === 'approved' ? '#4caf50' : '#f44336'
+                            };">
+                                <div class="ticket-header">
+                                    <div>
+                                        <h3 style="color: #667eea; margin-bottom: 10px;">${p.event_name}</h3>
+                                        <p style="color: #666;"><strong>📅 Date:</strong> ${p.event_date}</p>
+                                        <p style="color: #666;"><strong>📍 Venue:</strong> ${p.venue}</p>
+                                        <p style="color: #666;"><strong>👥 Capacity:</strong> ${p.max_capacity}</p>
+                                        <p style="color: #666;"><strong>📤 Proposed:</strong> ${p.proposed_at}</p>
+                                    </div>
+                                    <div>
+                                        <span style="background: ${p.status === 'pending' ? '#ff9800' :
+                                p.status === 'approved' ? '#4caf50' : '#f44336'
+                            }; color: white; padding: 8px 15px; border-radius: 20px; font-size: 0.9rem;">
+                                            ${p.status === 'pending' ? '⏳ Pending' :
+                                p.status === 'approved' ? '✅ Approved' : '❌ Rejected'}
+                                        </span>
+                                    </div>
+                                </div>
+                                ${p.description ? `<p style="margin-top: 15px; color: #666;">${p.description}</p>` : ''}
+                                ${p.status !== 'pending' ? `
+                                    <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                                        <p style="color: #666; margin-bottom: 5px;"><strong>Reviewed by:</strong> ${p.reviewed_by_name || 'Admin'}</p>
+                                        <p style="color: #666; margin-bottom: 5px;"><strong>Reviewed at:</strong> ${p.reviewed_at}</p>
+                                        ${p.review_comment ? `<p style="color: #666;"><strong>Comment:</strong> ${p.review_comment}</p>` : ''}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `).join('');
+                    } else {
+                        container.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📝</div>
+                                <h3>No proposals yet</h3>
+                                <p>Submit your first event proposal above</p>
+                            </div>
+                        `;
+                    }
+                }
+
+                // For Admin
+                if (role === 'Admin') {
+                    const container = document.getElementById('adminProposalsContainer');
+                    if (proposals.length > 0) {
+                        container.innerHTML = proposals.map(p => `
+                            <div class="ticket-card" style="border-left: 4px solid ${p.status === 'pending' ? '#ff9800' :
+                                p.status === 'approved' ? '#4caf50' : '#f44336'
+                            };">
+                                <div class="ticket-header">
+                                    <div>
+                                        <h3 style="color: #667eea; margin-bottom: 10px;">${p.event_name}</h3>
+                                        <p style="color: #666;"><strong>📅 Date:</strong> ${p.event_date}</p>
+                                        <p style="color: #666;"><strong>📍 Venue:</strong> ${p.venue}</p>
+                                        <p style="color: #666;"><strong>👥 Capacity:</strong> ${p.max_capacity}</p>
+                                        <p style="color: #666;"><strong>👤 Proposed by:</strong> ${p.proposed_by_name}</p>
+                                        <p style="color: #666;"><strong>📤 Proposed at:</strong> ${p.proposed_at}</p>
+                                    </div>
+                                    <div>
+                                        <span style="background: ${p.status === 'pending' ? '#ff9800' :
+                                p.status === 'approved' ? '#4caf50' : '#f44336'
+                            }; color: white; padding: 8px 15px; border-radius: 20px; font-size: 0.9rem;">
+                                            ${p.status === 'pending' ? '⏳ Pending' :
+                                p.status === 'approved' ? '✅ Approved' : '❌ Rejected'}
+                                        </span>
+                                    </div>
+                                </div>
+                                ${p.description ? `<p style="margin-top: 15px; color: #666;">${p.description}</p>` : ''}
+                                ${p.status === 'pending' ? `
+                                    <div style="margin-top: 20px; display: flex; gap: 10px;">
+                                        <button class="btn btn-primary" style="background: #4caf50; flex: 1;"
+                                                onclick="approveProposal(${p.id}, '${p.event_name}')">
+                                            ✅ Approve & Create Event
+                                        </button>
+                                        <button class="btn btn-secondary" style="background: #f44336; color: white; flex: 1;"
+                                                onclick="rejectProposal(${p.id}, '${p.event_name}')">
+                                            ❌ Reject
+                                        </button>
+                                    </div>
+                                ` : `
+                                    <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                                        <p style="color: #666; margin-bottom: 5px;"><strong>Reviewed by:</strong> ${p.reviewed_by_name || 'You'}</p>
+                                        <p style="color: #666; margin-bottom: 5px;"><strong>Reviewed at:</strong> ${p.reviewed_at}</p>
+                                        ${p.review_comment ? `<p style="color: #666;"><strong>Comment:</strong> ${p.review_comment}</p>` : ''}
+                                    </div>
+                                `}
+                            </div>
+                        `).join('');
+                    } else {
+                        container.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📝</div>
+                                <h3>No proposals to review</h3>
+                                <p>Organizers can submit event proposals for your review</p>
+                            </div>
+                        `;
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load proposals:', error);
+            }
+        }
+
+        // Admin: Approve proposal
+        async function approveProposal(proposalId, eventName) {
+            const comment = prompt(`Approve "${eventName}"?\n\nOptional comment:`, 'Approved');
+            if (comment === null) return; // User cancelled
+
+            try {
+                const response = await fetch(`/approve-proposal/${proposalId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ comment })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(`✅ ${result.message}`);
+                    loadProposals();
+                    loadEvents();
+                    loadStats();
+                } else {
+                    alert(`❌ ${result.message}`);
+                }
+            } catch (error) {
+                alert('❌ Failed to approve proposal');
+            }
+        }
+
+        // Admin: Reject proposal
+        async function rejectProposal(proposalId, eventName) {
+            const comment = prompt(`Reject "${eventName}"?\n\nPlease provide a reason:`, '');
+            if (!comment) return; // User cancelled or empty
+
+            try {
+                const response = await fetch(`/reject-proposal/${proposalId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ comment })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(`✅ Proposal rejected.`);
+                    loadProposals();
+                } else {
+                    alert(`❌ ${result.message}`);
+                }
+            } catch (error) {
+                alert('❌ Failed to reject proposal');
+            }
+        }
+
+        // Organizer: Propose event form submission
+        {% if role == 'Organizer' %}
+        document.getElementById('proposeEventForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const messageDiv = document.getElementById('proposeEventMessage');
+            const formData = {
+                event_name: document.getElementById('proposeEventName').value,
+                event_date: document.getElementById('proposeEventDate').value,
+                venue: document.getElementById('proposeEventVenue').value,
+                description: document.getElementById('proposeEventDescription').value,
+                max_capacity: parseInt(document.getElementById('proposeEventCapacity').value)
+            };
+
+            const result = await proposeEvent(formData);
+
+            if (result.success) {
+                messageDiv.innerHTML = `<div class="message success">✅ ${result.message}</div>`;
+                document.getElementById('proposeEventForm').reset();
+                loadProposals();
+            } else {
+                messageDiv.innerHTML = `<div class="message error">❌ ${result.message}</div>`;
+            }
+        });
+
+        // Load Organizer's proposals on page load
+        loadProposals();
+        {% endif %}
+
+        {% if role == 'Admin' %}
+        // Load proposals for Admin review
+        loadProposals();
+        {% endif %}
+
+        // Initial load
+        loadStats();
+        loadEvents();
+    </script>
+</body>
+
+</html>
