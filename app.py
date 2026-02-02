@@ -29,9 +29,12 @@ app.secret_key = os.urandom(24)  # Secure random secret key
 
 # Database connection helper
 def get_db():
-    """Get database connection"""
-    conn = sqlite3.connect('database.db')
+    """Get database connection with improved concurrency handling"""
+    conn = sqlite3.connect('database.db', timeout=10.0)  # 10 second timeout
     conn.row_factory = sqlite3.Row
+    # Enable WAL mode for better concurrent access
+    conn.execute('PRAGMA journal_mode=WAL')
+    conn.execute('PRAGMA busy_timeout=5000')  # 5 second busy timeout
     return conn
 
 # ============================================================================
@@ -63,9 +66,10 @@ def register():
     email = data.get('email')
     password = data.get('password')
     role = data.get('role')  # Admin, Organizer, Attendee
+    organization = data.get('organization')  # ✅ NEW: Organization field
     
     # Validate input
-    if not all([username, email, password, role]):
+    if not all([username, email, password, role, organization]):
         return jsonify({'success': False, 'message': 'All fields are required'}), 400
     
     if role not in ['Admin', 'Organizer', 'Attendee']:
@@ -84,11 +88,11 @@ def register():
         salt = generate_salt()
         password_hash = hash_password(password, salt)
         
-        # Insert user
+        # Insert user with organization
         cursor.execute('''
-            INSERT INTO users (username, email, password_hash, salt, role)
-            VALUES (?, ?, ?, ?, ?)
-        ''', (username, email, password_hash, salt, role))
+            INSERT INTO users (username, email, password_hash, salt, role, organization)
+            VALUES (?, ?, ?, ?, ?, ?)
+        ''', (username, email, password_hash, salt, role, organization))
         
         user_id = cursor.lastrowid
         
@@ -143,7 +147,7 @@ def login():
         
         # Get user
         cursor.execute('''
-            SELECT id, username, email, password_hash, salt, role, is_active 
+            SELECT id, username, email, password_hash, salt, role, organization, is_active 
             FROM users 
             WHERE username = ?
         ''', (username,))
@@ -276,7 +280,7 @@ def verify_otp():
         
         # Get user details
         cursor.execute('''
-            SELECT id, username, email, role 
+            SELECT id, username, email, role, organization 
             FROM users 
             WHERE id = ?
         ''', (user_id,))
@@ -292,6 +296,7 @@ def verify_otp():
         session['username'] = user['username']
         session['email'] = user['email']
         session['role'] = user['role']
+        session['organization'] = user['organization']  # ✅ Store organization in session
         session['logged_in'] = True
         
         return jsonify({
@@ -346,7 +351,8 @@ def dashboard():
     """
     return render_template('dashboard.html', 
                          username=session.get('username'),
-                         role=session.get('role'))
+                         role=session.get('role'),
+                         organization=session.get('organization'))
 
 # ============================================================================
 # PHASE 3: EVENT CREATION & MANAGEMENT (Admin only)
@@ -377,11 +383,12 @@ def create_event():
         conn = get_db()
         cursor = conn.cursor()
         
-        # Create event
+        # Create event tied to admin's organization
+        organization = session.get('organization')
         cursor.execute('''
-            INSERT INTO events (event_name, event_date, venue, description, max_capacity, created_by)
-            VALUES (?, ?, ?, ?, ?, ?)
-        ''', (event_name, event_date, venue, description, max_capacity, session['user_id']))
+            INSERT INTO events (event_name, event_date, venue, description, max_capacity, created_by, organization)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        ''', (event_name, event_date, venue, description, max_capacity, session['user_id'], organization))
         
         event_id = cursor.lastrowid
         
@@ -457,11 +464,12 @@ def propose_event():
         conn = get_db()
         cursor = conn.cursor()
         
-        # Create proposal
+        # Create proposal tied to organizer's organization
+        organization = session.get('organization')
         cursor.execute('''
-            INSERT INTO event_proposals (event_name, event_date, venue, description, max_capacity, proposed_by)
-            VALUES (?, ?, ?, ?, ?, ?)
-        ''', (event_name, event_date, venue, description, max_capacity, session['user_id']))
+            INSERT INTO event_proposals (event_name, event_date, venue, description, max_capacity, proposed_by, organization)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        ''', (event_name, event_date, venue, description, max_capacity, session['user_id'], organization))
         
         proposal_id = cursor.lastrowid
         
@@ -488,16 +496,17 @@ def get_event_proposals():
         cursor = conn.cursor()
         
         if session.get('role') == 'Admin':
-            # Admin sees all proposals
+            # ✅ Admin sees ONLY proposals from THEIR organization
             cursor.execute('''
                 SELECT p.*, u.username as proposed_by_name, r.username as reviewed_by_name
                 FROM event_proposals p
                 JOIN users u ON p.proposed_by = u.id
                 LEFT JOIN users r ON p.reviewed_by = r.id
+                WHERE p.organization = ?
                 ORDER BY 
                     CASE WHEN p.status = 'pending' THEN 0 ELSE 1 END,
                     p.proposed_at DESC
-            ''')
+            ''', (session.get('organization'),))
         elif session.get('role') == 'Organizer':
             # Organizer sees only their proposals
             cursor.execute('''
@@ -550,12 +559,23 @@ def approve_proposal(proposal_id):
             conn.close()
             return jsonify({'success': False, 'message': 'Proposal not found or already reviewed'}), 404
         
-        # Create the event
+        # ✅ CHECK: Admin can only approve proposals from THEIR organization
+        admin_organization = session.get('organization')
+        proposal_organization = proposal['organization']
+        
+        if admin_organization != proposal_organization:
+            conn.close()
+            return jsonify({
+                'success': False, 
+                'message': f'Access Denied! You can only approve events for {admin_organization}. This proposal is from {proposal_organization}.'
+            }), 403
+        
+        # Create the event with the proposal's organization
         cursor.execute('''
-            INSERT INTO events (event_name, event_date, venue, description, max_capacity, created_by)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO events (event_name, event_date, venue, description, max_capacity, created_by, organization)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
         ''', (proposal['event_name'], proposal['event_date'], proposal['venue'], 
-              proposal['description'], proposal['max_capacity'], session['user_id']))
+              proposal['description'], proposal['max_capacity'], session['user_id'], proposal_organization))
         
         event_id = cursor.lastrowid
         
@@ -739,18 +759,20 @@ def register_event():
         
         ticket_id = cursor.lastrowid
         
-        # Step 5: Generate short ticket code (TKT-XXXXXX)
-        ticket_code = f"TKT-{ticket_id:06d}"  # TKT-000001, TKT-000002, etc.
+        # Generate simple 10-character verification code
+        import random
+        import string
+        verification_code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=10))
         
-        # Step 6: Create simple QR code with just the ticket code
-        qr_code_base64 = generate_qr_code(ticket_code)
+        # Generate QR code with just the verification code (simple and clean!)
+        qr_code_base64 = generate_qr_code(verification_code)
         
-        # Update ticket with code and QR
+        # Update ticket with verification code and QR
         cursor.execute('''
             UPDATE tickets 
             SET ticket_code = ?, qr_code_path = ?
             WHERE id = ?
-        ''', (ticket_code, qr_code_base64, ticket_id))
+        ''', (verification_code, qr_code_base64, ticket_id))
         
         # Update event registration count
         cursor.execute('''
@@ -767,7 +789,6 @@ def register_event():
             'message': f'Successfully registered for {event["event_name"]}!',
             'ticket': {
                 'id': ticket_id,
-                'ticket_code': ticket_code,
                 'seat_number': seat_number,
                 'qr_code': qr_code_base64,
                 'event_name': event['event_name']
@@ -960,34 +981,90 @@ def logout():
 @app.route('/stats')
 @require_login
 def get_stats():
-    """Get system statistics"""
+    """
+    Get system statistics with role-based access control
+    
+    Security Concept:
+        - Attendees see only: Events count and their own tickets
+        - Admins see everything: All users, all tickets, verified tickets
+        - Organizers see: Events and tickets they have verified
+    """
     try:
         conn = get_db()
         cursor = conn.cursor()
+        user_role = session.get('role')
+        user_id = session.get('user_id')
         
-        cursor.execute('SELECT COUNT(*) as count FROM users')
-        user_count = cursor.fetchone()['count']
-        
+        # Events - visible to all roles
         cursor.execute('SELECT COUNT(*) as count FROM events WHERE is_active = 1')
         event_count = cursor.fetchone()['count']
         
-        cursor.execute('SELECT COUNT(*) as count FROM tickets')
-        ticket_count = cursor.fetchone()['count']
+        if user_role == 'Admin':
+            # Admin sees EVERYTHING
+            cursor.execute('SELECT COUNT(*) as count FROM users')
+            user_count = cursor.fetchone()['count']
+            
+            cursor.execute('SELECT COUNT(*) as count FROM tickets')
+            ticket_count = cursor.fetchone()['count']
+            
+            cursor.execute('SELECT COUNT(*) as count FROM tickets WHERE is_verified = 1')
+            verified_count = cursor.fetchone()['count']
+            
+            conn.close()
+            
+            return jsonify({
+                'success': True,
+                'stats': {
+                    'users': user_count,
+                    'events': event_count,
+                    'tickets_issued': ticket_count,
+                    'tickets_verified': verified_count
+                }
+            })
+            
+        elif user_role == 'Organizer':
+            # Organizer sees events and tickets they verified
+            cursor.execute('SELECT COUNT(*) as count FROM tickets')
+            ticket_count = cursor.fetchone()['count']
+            
+            cursor.execute('SELECT COUNT(*) as count FROM tickets WHERE is_verified = 1 AND verified_by = ?', (user_id,))
+            verified_count = cursor.fetchone()['count']
+            
+            conn.close()
+            
+            return jsonify({
+                'success': True,
+                'stats': {
+                    'users': 0,  # Hidden from organizer
+                    'events': event_count,
+                    'tickets_issued': ticket_count,
+                    'tickets_verified': verified_count
+                }
+            })
+            
+        elif user_role == 'Attendee':
+            # Attendee sees ONLY events and their own tickets
+            cursor.execute('SELECT COUNT(*) as count FROM tickets WHERE user_id = ?', (user_id,))
+            my_tickets = cursor.fetchone()['count']
+            
+            cursor.execute('SELECT COUNT(*) as count FROM tickets WHERE user_id = ? AND is_verified = 1', (user_id,))
+            my_verified = cursor.fetchone()['count']
+            
+            conn.close()
+            
+            return jsonify({
+                'success': True,
+                'stats': {
+                    'users': 0,  # Hidden from attendee
+                    'events': event_count,
+                    'tickets_issued': my_tickets,  # Only their own tickets
+                    'tickets_verified': my_verified  # Only their own verified tickets
+                }
+            })
         
-        cursor.execute('SELECT COUNT(*) as count FROM tickets WHERE is_verified = 1')
-        verified_count = cursor.fetchone()['count']
-        
-        conn.close()
-        
-        return jsonify({
-            'success': True,
-            'stats': {
-                'users': user_count,
-                'events': event_count,
-                'tickets_issued': ticket_count,
-                'tickets_verified': verified_count
-            }
-        })
+        else:
+            conn.close()
+            return jsonify({'success': False, 'message': 'Invalid role'}), 403
         
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)}), 500

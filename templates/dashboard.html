@@ -362,6 +362,9 @@
                 <h1>Welcome, {{ username }}! 👋</h1>
                 <p>
                     <span class="role-badge role-{{ role.lower() }}">{{ role }}</span>
+                    <span class="role-badge"
+                        style="background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); color: white;">🏛️ {{
+                        organization }}</span>
                 </p>
             </div>
             <div class="header-right">
@@ -370,27 +373,54 @@
             </div>
         </div>
 
-        <!-- Statistics -->
+        <!-- Role-Based Statistics -->
         <div class="stats-grid" id="statsGrid">
+            <!-- Admin sees all 4 stats -->
+            {% if role == 'Admin' %}
             <div class="stat-card">
                 <div class="stat-icon">👥</div>
                 <div class="stat-value" id="statUsers">-</div>
                 <div class="stat-label">Total Users</div>
             </div>
+            {% endif %}
+
+            <!-- All roles see events -->
             <div class="stat-card">
                 <div class="stat-icon">📅</div>
                 <div class="stat-value" id="statEvents">-</div>
-                <div class="stat-label">Active Events</div>
+                <div class="stat-label">
+                    {% if role == 'Attendee' %}Available Events{% else %}Active Events{% endif %}
+                </div>
             </div>
+
+            <!-- All roles see tickets (but meaning differs) -->
             <div class="stat-card">
                 <div class="stat-icon">🎫</div>
                 <div class="stat-value" id="statTickets">-</div>
-                <div class="stat-label">Tickets Issued</div>
+                <div class="stat-label">
+                    {% if role == 'Attendee' %}
+                    My Tickets
+                    {% elif role == 'Organizer' %}
+                    Tickets Issued
+                    {% else %}
+                    Total Tickets
+                    {% endif %}
+                </div>
             </div>
+
+            <!-- All roles see verified count (but meaning differs) -->
             <div class="stat-card">
                 <div class="stat-icon">✓</div>
                 <div class="stat-value" id="statVerified">-</div>
-                <div class="stat-label">Verified</div>
+                <div class="stat-label">
+                    {% if role == 'Attendee' %}
+                    My Verified
+                    {% elif role == 'Organizer' %}
+                    I Verified
+                    {% else %}
+                    Verified Total
+                    {% endif %}
+                </div>
             </div>
         </div>
 
@@ -715,12 +745,9 @@
                             </div>
                             
                             <div class="ticket-qr">
-                                <h4 style="margin-bottom: 5px; color: #667eea;">🎫 Ticket Code</h4>
-                                <p style="font-size: 1.8rem; font-weight: 800; font-family: monospace; color: #333; margin-bottom: 20px;">${ticket.ticket_code || 'N/A'}</p>
-                                
-                                <h4 style="margin-bottom: 15px; color: #667eea;">🔐 QR Code</h4>
+                                <h4 style="margin-bottom: 15px; color: #667eea;">🔐 Scan QR Code to Verify</h4>
                                 <img src="data:image/png;base64,${ticket.qr_code_path}" alt="Ticket QR">
-                                <p style="margin-top: 15px; color: #999; font-size: 0.9rem;">Scan this QR code or provide the ticket code above</p>
+                                <p style="margin-top: 15px; color: #999; font-size: 0.9rem;">Scan this QR code for ticket verification</p>
                                 
                                 <details style="margin-top: 20px;">
                                     <summary style="cursor: pointer; color: #667eea; font-weight: 600;">View Cryptographic Data</summary>

@@ -1,0 +1,48 @@
+<!-- Role-Based Statistics Display -->
+<div class="stats-grid" id="statsGrid">
+    <!-- Admin sees all 4 stats, Organizer sees 3, Attendee sees 2 -->
+
+    {% if role == 'Admin' %}
+    <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value" id="statUsers">-</div>
+        <div class="stat-label">Total Users</div>
+    </div>
+    {% endif %}
+
+    <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value" id="statEvents">-</div>
+        <div class="stat-label">
+            {% if role == 'Attendee' %}Available Events{% else %}Active Events{% endif %}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">🎫</div>
+        <div class="stat-value" id="statTickets">-</div>
+        <div class="stat-label">
+            {% if role == 'Attendee' %}
+            My Tickets
+            {% elif role == 'Organizer' %}
+            Tickets Issued
+            {% else %}
+            Total Tickets
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">✓</div>
+        <div class="stat-value" id="statVerified">-</div>
+        <div class="stat-label">
+            {% if role == 'Attendee' %}
+            My Verified
+            {% elif role == 'Organizer' %}
+            I Verified
+            {% else %}
+            Verified Total
+            {% endif %}
+        </div>
+    </div>
+</div>

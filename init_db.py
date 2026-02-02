@@ -16,7 +16,7 @@ def init_database():
     conn = sqlite3.connect('database.db')
     cursor = conn.cursor()
     
-    # Users table with role-based access control
+    # Users table with role-based access control and organization
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -25,6 +25,7 @@ def init_database():
             password_hash TEXT NOT NULL,
             salt TEXT NOT NULL,
             role TEXT NOT NULL CHECK(role IN ('Admin', 'Organizer', 'Attendee')),
+            organization TEXT NOT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             is_active INTEGER DEFAULT 1
         )
@@ -43,7 +44,7 @@ def init_database():
         )
     ''')
     
-    # Events table (created by Admins)
+    # Events table (created by Admins, tied to organization)
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS events (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -54,6 +55,7 @@ def init_database():
             max_capacity INTEGER DEFAULT 100,
             current_registrations INTEGER DEFAULT 0,
             created_by INTEGER NOT NULL,
+            organization TEXT NOT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             is_active INTEGER DEFAULT 1,
             FOREIGN KEY (created_by) REFERENCES users(id)
@@ -66,6 +68,7 @@ def init_database():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             user_id INTEGER NOT NULL,
             event_id INTEGER NOT NULL,
+            ticket_code TEXT UNIQUE,
             ticket_data TEXT NOT NULL,
             encrypted_data TEXT NOT NULL,
             data_hash TEXT NOT NULL,
@@ -128,6 +131,7 @@ def init_database():
             description TEXT,
             max_capacity INTEGER DEFAULT 100,
             proposed_by INTEGER NOT NULL,
+            organization TEXT NOT NULL,
             proposed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             status TEXT DEFAULT 'pending' CHECK(status IN ('pending', 'approved', 'rejected')),
             reviewed_by INTEGER,

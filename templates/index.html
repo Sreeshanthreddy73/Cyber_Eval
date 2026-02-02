@@ -5,80 +5,100 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Secure Event Registration System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/theme.css">
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
+        * {
             margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
             padding: 20px;
+            transition: background 0.5s ease;
         }
 
         .container {
-            max-width: 800px;
+            max-width: 900px;
             margin: 50px auto;
-            background: white;
-            padding: 40px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            background: var(--container-bg);
+            padding: 50px;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px var(--shadow);
+            transition: all 0.3s ease;
         }
 
         h1 {
-            color: #333;
+            color: var(--heading-color);
             text-align: center;
             margin-bottom: 10px;
+            font-size: 2.5rem;
+            font-weight: 700;
         }
 
         .subtitle {
             text-align: center;
-            color: #666;
+            color: var(--text-secondary);
             margin-bottom: 40px;
+            font-size: 1.1rem;
         }
 
         .button-group {
             display: flex;
-            gap: 15px;
+            gap: 20px;
             justify-content: center;
-            margin-bottom: 40px;
+            margin-bottom: 50px;
         }
 
         .btn {
-            padding: 12px 30px;
-            font-size: 16px;
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
             border: none;
-            border-radius: 5px;
+            border-radius: 12px;
             cursor: pointer;
             text-decoration: none;
             display: inline-block;
+            transition: all 0.3s ease;
         }
 
         .btn-login {
-            background-color: #4CAF50;
+            background: var(--btn-primary-bg);
             color: white;
         }
 
         .btn-login:hover {
-            background-color: #45a049;
+            background: var(--btn-primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.3);
         }
 
         .btn-register {
-            background-color: #2196F3;
+            background: var(--btn-secondary-bg);
             color: white;
         }
 
         .btn-register:hover {
-            background-color: #0b7dda;
+            background: var(--btn-secondary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(33, 150, 243, 0.3);
         }
 
         .features {
-            margin-top: 30px;
-            padding-top: 30px;
-            border-top: 1px solid #ddd;
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px solid var(--input-border);
         }
 
         .features h2 {
-            color: #333;
-            font-size: 20px;
-            margin-bottom: 15px;
+            color: var(--heading-color);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            font-weight: 700;
         }
 
         .features ul {
@@ -87,65 +107,84 @@
         }
 
         .features li {
-            padding: 8px 0;
-            color: #555;
+            padding: 12px 0;
+            color: var(--text-primary);
+            font-size: 1rem;
         }
 
         .features li:before {
             content: "✓ ";
-            color: #4CAF50;
+            color: var(--btn-primary-bg);
             font-weight: bold;
-            margin-right: 8px;
+            margin-right: 10px;
+            font-size: 1.2rem;
         }
 
         .access-matrix {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 15px;
+            margin-top: 20px;
+            border-radius: 12px;
+            overflow: hidden;
         }
 
         .access-matrix th,
         .access-matrix td {
-            padding: 12px;
+            padding: 15px;
             text-align: center;
-            border: 1px solid #ddd;
+            border: 1px solid var(--table-border);
         }
 
         .access-matrix th {
-            background-color: #4CAF50;
+            background: var(--table-header-bg);
             color: white;
-            font-weight: bold;
+            font-weight: 700;
         }
 
         .access-matrix .role-cell {
-            background-color: #f9f9f9;
-            font-weight: bold;
+            background: var(--feature-bg);
+            font-weight: 700;
             text-align: left;
+            color: var(--text-primary);
         }
 
         .access-full {
-            background-color: #d4edda;
-            color: #155724;
+            background-color: var(--message-success-bg);
+            color: var(--message-success-color);
+            font-weight: 600;
         }
 
         .access-partial {
             background-color: #fff3cd;
             color: #856404;
+            font-weight: 600;
+        }
+
+        [data-theme="dark"] .access-partial {
+            background-color: #3a3020;
+            color: #ffc107;
         }
 
         .access-view {
-            background-color: #d1ecf1;
-            color: #0c5460;
+            background-color: var(--message-info-bg);
+            color: var(--message-info-color);
+            font-weight: 600;
         }
 
         .access-none {
-            background-color: #f8d7da;
-            color: #721c24;
+            background-color: var(--message-error-bg);
+            color: var(--message-error-color);
+            font-weight: 600;
         }
     </style>
 </head>
 
 <body>
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <span id="themeIcon">🌙</span>
+    </button>
+
     <div class="container">
         <h1>🔐 Secure Event Registration System</h1>
         <p class="subtitle">A cryptography-based event management platform</p>
@@ -204,6 +243,8 @@
             </table>
         </div>
     </div>
+
+    <script src="/static/js/theme.js"></script>
 </body>
 
 </html>
